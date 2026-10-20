@@ -1,0 +1,32 @@
+---
+import 'katex/dist/katex.min.css';
+import Base from './Base.astro';
+
+interface Props {
+  frontmatter: { title: string; description?: string };
+  headings: { depth: number; slug: string; text: string }[];
+}
+
+const { frontmatter, headings } = Astro.props;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<Base title={frontmatter.title} description={frontmatter.description} active="report">
+  <div class="report-layout">
+    <article class="prose">
+      <slot />
+    </article>
+    <nav class="toc" aria-label="Contents">
+      <p>Contents</p>
+      <ul>
+        {
+          toc.map((h) => (
+            <li class={`toc--${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</Base>

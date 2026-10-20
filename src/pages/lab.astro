@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import LabApp from '../components/LabApp';
+---
+
+<Base title="Lab" active="lab" wide description="Design and run benchmarking experiments on random SAT instances.">
+  <LabApp client:only="react">
+    <div class="empty card" slot="fallback">Loading the lab…</div>
+  </LabApp>
+  <noscript><p class="callout callout--warn">The lab runs solvers in your browser and needs JavaScript.</p></noscript>
+</Base>

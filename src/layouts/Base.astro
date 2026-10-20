@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  wide?: boolean;
+  active?: 'home' | 'lab' | 'generator' | 'report';
+}
+
+const { title, description = 'Benchmark brute force, CDCL and WalkSAT on randomly generated CNF formulas, in your browser.', wide = false, active } = Astro.props;
+const fullTitle = title === 'SAT Lab' ? title : `${title} · SAT Lab`;
+const nav = [
+  { href: '/lab', label: 'Lab', key: 'lab' },
+  { href: '/generator', label: 'Generator', key: 'generator' },
+  { href: '/report', label: 'Report', key: 'report' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('sat-lab:theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="/" aria-label="SAT Lab home">
+          <img src="/favicon.svg" alt="" width="26" height="26" />
+          <span>SAT Lab</span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.label}</a>
+          ))}
+        </nav>
+        <button class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"></path></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+        </button>
+      </div>
+    </header>
+    <div id="content" class:list={['page', { 'page--wide': wide }]}>
+      <slot />
+    </div>
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <span>SAT Lab — random CNF, three solvers, measured in your browser.</span>
+        <span>Nothing leaves this machine: experiments run and are stored locally.</span>
+      </div>
+    </footer>
+    <script>
+      const btn = document.querySelector('.theme-toggle');
+      const effective = () => {
+        const forced = document.documentElement.dataset.theme;
+        if (forced === 'light' || forced === 'dark') return forced;
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      };
+      btn?.addEventListener('click', () => {
+        const next = effective() === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('sat-lab:theme', next);
+        } catch {}
+        window.dispatchEvent(new Event('sat-lab:theme'));
+      });
+    </script>
+  </body>
+</html>

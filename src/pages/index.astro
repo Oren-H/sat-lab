@@ -1,0 +1,117 @@
+---
+import Base from '../layouts/Base.astro';
+import { PRESETS } from '../lib/experiment/presets';
+
+const solvers = [
+  {
+    id: 'cdcl',
+    name: 'CDCL',
+    text: 'Conflict-driven clause learning: unit propagation with two watched literals, first-UIP learning and non-chronological backjumping. It branches on variables in a fixed order, always trying false first, with no restarts and no activity heuristics.',
+    rows: [
+      ['Complete', 'yes: proves SAT and UNSAT'],
+      ['Counts', 'decisions, propagations, conflicts'],
+    ],
+  },
+  {
+    id: 'walksat',
+    name: 'WalkSAT',
+    text: 'Stochastic local search. From a random assignment it repeatedly picks a falsified clause and flips one of its variables: a free move if one exists, a random one with probability p, otherwise the one that breaks the fewest clauses.',
+    rows: [
+      ['Complete', 'no: finds models, cannot refute'],
+      ['Counts', 'flips, tries, move types'],
+    ],
+  },
+  {
+    id: 'bruteforce',
+    name: 'Brute force',
+    text: 'Enumerates the 2ⁿ assignments in binary counting order and checks each one clause by clause, stopping at the first that satisfies every clause. The baseline every other method is measured against.',
+    rows: [
+      ['Complete', 'yes, in 2ⁿ steps'],
+      ['Counts', 'assignments, clause checks'],
+    ],
+  },
+];
+---
+
+<Base title="SAT Lab" active="home">
+  <section class="hero">
+    <p class="kicker">An experiment bench for satisfiability</p>
+    <h1>Random SAT,<br />measured.</h1>
+    <p class="hero__lead">
+      Generate random CNF formulas of any shape, run brute force, CDCL and WalkSAT on them, and chart what happens: phase transitions,
+      exponential blow-ups and head-to-head comparisons. Everything runs in your browser, in parallel Web Workers.
+    </p>
+    <div class="hero__cta">
+      <a class="btn btn--primary" href="/lab">Open the lab</a>
+      <a class="btn" href="/generator">Generate an instance</a>
+      <a class="btn btn--ghost" href="/report">Read the report →</a>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <h2>Three solvers, kept canonical</h2>
+    <p>Each algorithm is the textbook version with nothing added, so differences between them come from the ideas, not from tuning.</p>
+    <div class="solver-cards">
+      {
+        solvers.map((s) => (
+          <article class="card solver-card">
+            <h3>
+              <span class="legend__key legend__key--dot" style={`--key: var(--series-${s.id})`} aria-hidden="true" />
+              {s.name}
+            </h3>
+            <p>{s.text}</p>
+            <dl>
+              {s.rows.map(([k, v]) => (
+                <>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </>
+              ))}
+            </dl>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="home-section">
+    <h2>How an experiment works</h2>
+    <ol class="steps">
+      <li class="card">
+        <strong>1 · Describe the instances</strong>
+        <span>
+          Choose the number of variables, clauses and literals per clause. Each can be an exact number or a maximum to sample from; clauses can also be a ratio to
+          the number of variables.
+        </span>
+      </li>
+      <li class="card">
+        <strong>2 · Sweep and run</strong>
+        <span>
+          Optionally sweep one parameter across a range. Every instance comes from a seed, so the same configuration always produces the same formulas, and every
+          solver sees the same ones.
+        </span>
+      </li>
+      <li class="card">
+        <strong>3 · Read and download</strong>
+        <span>
+          Each experiment gets its own charts and tables, saved in your browser. Download any chart as SVG or PNG, the data as CSV or JSON, or everything, including
+          the instances, as a zip.
+        </span>
+      </li>
+    </ol>
+  </section>
+
+  <section class="home-section">
+    <h2>Start from a classic experiment</h2>
+    <div class="preset-grid">
+      {
+        PRESETS.map((p) => (
+          <a class="preset-card" href={`/lab?preset=${p.id}`}>
+            <strong>{p.title}</strong>
+            <span>{p.blurb}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</Base>

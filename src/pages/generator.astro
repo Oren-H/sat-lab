@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import GeneratorApp from '../components/GeneratorApp';
+---
+
+<Base title="Generator" active="generator" wide description="Generate random CNF formulas, inspect them, solve them and download them as DIMACS.">
+  <GeneratorApp client:only="react">
+    <div class="empty card" slot="fallback">Loading the generator…</div>
+  </GeneratorApp>
+  <noscript><p class="callout callout--warn">The generator runs in your browser and needs JavaScript.</p></noscript>
+</Base>
